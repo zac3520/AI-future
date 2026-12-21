@@ -2,7 +2,7 @@
 
 **A reproducible community compatibility report for AtomicChat's NemoChonk Nano GGUF variant on Splash PR #1312.**
 
-[中文说明](#中文说明) · [English summary](#english-summary) · [Scripts](./scripts/) · [Benchmark](./RESULTS.md) · [oMLX 0.8.7 integration](#可选omlx-087-集成) · [License](./LICENSE.md)
+[中文说明](#中文说明) · [English summary](#english-summary) · [Scripts](./scripts/) · [Benchmark](./RESULTS.md) · [oMLX 0.8.7 integration](#可选omlx-087-集成) · [Codex compatibility](./CODEX-COMPATIBILITY.md) · [License](./LICENSE.md)
 
 > Experimental community report. This is not an official AtomicChat or Splash release, and the compatibility patches here have not been merged upstream.
 
@@ -103,6 +103,45 @@ bash scripts/05-install-omlx-087-nano-bridge.sh
 此桥接是针对上述固定组合的实验性方案，不代表 oMLX 原生支持，也不保证其他版本或模型通用。模型启动成功不等于 MTP 接受率、视觉能力或长上下文能力均已完成系统验证；这些项目仍需单独测试。
 
 
+
+### 双路分流：原版 Splash + Atomic Nano PR #1312
+
+如果同一台 Mac 需要让 oMLX 中不同的外部 GGUF 模型使用不同 Splash 构建，可使用新增的双路 Router 安装器：
+
+```bash
+bash scripts/06-install-omlx-splash-router.sh
+```
+
+本项目实测的分流关系：
+
+| 模型 | 处理路径 |
+|---|---|
+| AtomicChat NemoChonk Nano MXFP4 MoE GGUF | Router → Atomic 专用 Bridge → 固定 PR #1312 源码构建 |
+| 其他需要外部 Splash 的模型（本次包括 Qwen3.8 AD-4.85） | Router → 原版 Splash（本次实测为 1.9.0） |
+| NemoChonk Nano Q4 oMLX 原生 VLM 版本 | 由 oMLX 原生引擎处理；本次环境没有把它送入 Splash |
+
+安装器会检查固定 Splash commit、原版 Splash 可执行文件、Atomic Hub snapshot、两片主 GGUF、MTP 和 mmproj；安装前备份已有 Router/Bridge，并备份 `~/.omlx/settings.json`，然后将 `integrations.splash_path` 指向 Router。默认原版 Splash 路径为 `/opt/homebrew/bin/splash`；其他 Homebrew 安装位置可通过 `ORIGINAL_SPLASH` 覆盖。源码目录可通过 `SPLASH_DIR` 覆盖。
+
+若 Hub 中只有一个匹配的 Atomic Nano model ID，安装器会自动识别。若存在多个候选目录，可显式设置完整 ID：
+
+```bash
+NANO_MODEL_ID='omlx/NemoChonk-Nano-95B-A7B-Preview-Uncensored-MXFP4_MOE-<hash>' \\
+bash scripts/06-install-omlx-splash-router.sh
+```
+
+**缓存参数兼容修正：** 本次 oMLX 0.8.7 的 Atomic 启动命令曾在 `--max-cache-disk 0` 后额外传入一个没有 `--cache-dir` 标记的 `~/.omlx/cache/splash/<model-id>` 路径，导致 PR #1312 CLI 将其判定为多余参数并退出。Atomic Bridge 只移除这种独立的 oMLX 缓存路径；遇到合法的 `--cache-dir DIRECTORY` 参数对时会保留两项，不会误删真正的缓存目录参数。
+
+Router 的 `--version` 和 Atomic Bridge 的 `--version` 返回 `1.8.2+router` / `1.8.2+source`，只是为了兼容 oMLX 对 Splash 版本字符串的解析，**不是 Splash 上游发行版号**。真实 Nano 推理由安装器校验的 PR #1312 commit 提供。
+
+这项安装器只创建或更新两个包装脚本和 oMLX 的 `splash_path` 设置；不复制、不改写模型权重、tokenizer、MTP 或 mmproj。它面向上述固定模型与版本组合，不代表所有 GGUF 或所有 oMLX 版本均适用。安装后必须完整重启 oMLX，不能只对先前加载失败的模型重复点击 Load，因为 engine pool 可能暂存之前的失败状态。
+
+### Codex App 兼容性记录
+
+当前测试环境中，Codex 可以连接 Qwen3.8 AD-4.85 和 oMLX 原生 Nano Q4，但仍无法正常连接或使用已成功启动的 Atomic Nano MXFP4。**模型在 oMLX/Splash 中成功启动，不等于 Codex 客户端协议兼容已经通过。**
+
+目前尚未确认根因。此前诊断出现过 `Invalid Mistral conversation` 和被拒绝的 `POST /v1/chat/completions` 请求，但这些仅是排查线索。请先用其他 OpenAI-compatible Chat Completions 客户端测试单轮纯文本，再逐步增加多轮上下文和工具调用，并对照 Codex、oMLX、Splash 三侧日志。具体观察、建议收集的诊断信息和当前规避方式见 [CODEX-COMPATIBILITY.md](./CODEX-COMPATIBILITY.md)。
+
+
 ### 测试结果
 
 一次图片识别请求成功返回完整的场景、主体、空间布局、材质细节和不确定性说明。该次请求的性能数据见 [RESULTS.md](./RESULTS.md)。测试中思考 Token 为 0，因此这不是开启思考模式的推理质量测试。
@@ -127,6 +166,10 @@ Two loader compatibility gaps were found in the **main model GGUF**, not in the 
 The standalone scripts apply targeted source edits to a pinned Splash revision, rebuild the engine, and launch the model with separate BF16 vision and MTP sidecars. An optional bridge installer also records the user-confirmed oMLX 0.8.7 launch path by mapping the oMLX snapshot layout to Splash PR #1312's local GGUF interface. Model weights are not redistributed.
 
 The recorded single image request reached **97.92 decoded tokens/s** and **77.05 end-to-end output tokens/s**. This is one reported test, not a general performance guarantee. The configured 512K maximum context was not stress-tested, and the run used zero reasoning tokens. Full details and caveats are in [RESULTS.md](./RESULTS.md).
+
+### Codex App compatibility status
+
+On the recorded setup, Codex works with Qwen3.8 AD-4.85 and the native oMLX Nano Q4 model, but does not successfully connect to or use AtomicChat Nano MXFP4 even after the model starts through the oMLX/Splash router. The root cause is not confirmed; earlier `Invalid Mistral conversation` and rejected Chat Completions requests are diagnostic clues, not a proven explanation. See [CODEX-COMPATIBILITY.md](./CODEX-COMPATIBILITY.md) for the tested matrix and a cautious isolation procedure.
 
 ## Upstream references
 
