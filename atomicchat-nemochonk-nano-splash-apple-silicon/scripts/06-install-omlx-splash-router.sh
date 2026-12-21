@@ -37,17 +37,20 @@ printf '%s\n' "$ORIGINAL_HELP" | grep -q -- '--model' || fail "Original Splash C
 
 NANO_MODEL_ID="${NANO_MODEL_ID:-}"
 if [ -z "$NANO_MODEL_ID" ]; then
-  shopt -s nullglob
-  CANDIDATES=("$OMLX_SPLASH_HUB"/models--omlx--"$NANO_MARKER"-*)
-  shopt -u nullglob
-  [ "${#CANDIDATES[@]}" -eq 1 ] || {
-    echo "Matching Atomic Nano Hub directories: ${#CANDIDATES[@]}" >&2
+  CANDIDATE_COUNT=0
+  CANDIDATE=""
+  for MATCH in "$OMLX_SPLASH_HUB"/models--omlx--"$NANO_MARKER"-*; do
+    [ -d "$MATCH" ] || continue
+    CANDIDATE_COUNT=$((CANDIDATE_COUNT + 1))
+    CANDIDATE="$MATCH"
+  done
+  [ "$CANDIDATE_COUNT" -eq 1 ] || {
+    echo "Matching Atomic Nano Hub directories: $CANDIDATE_COUNT" >&2
     echo "Set NANO_MODEL_ID to the complete oMLX model ID, for example:" >&2
     echo "NANO_MODEL_ID='omlx/$NANO_MARKER-<hash>' bash $0" >&2
     fail "Could not identify one unambiguous Atomic Nano snapshot."
   }
-  HUB_SUFFIX="$(basename "${CANDIDATES[0]}")"
-  HUB_SUFFIX="$(printf '%s' "$HUB_SUFFIX" | sed 's/^models--omlx--//')"
+  HUB_SUFFIX="$(basename "$CANDIDATE" | sed 's/^models--omlx--//')"
   NANO_MODEL_ID="omlx/$HUB_SUFFIX"
 fi
 
