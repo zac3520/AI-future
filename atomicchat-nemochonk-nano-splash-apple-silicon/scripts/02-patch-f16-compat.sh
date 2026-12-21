@@ -79,3 +79,73 @@ new = '''  MetalBuffer tensorF32(const GgufFile &file, const std::string &name, 
 if source.count(old) != 1:
     raise SystemExit(f"ERROR: tensorF32 source pattern expected once, found {source.count(old)}")
 source = source.replace(old, new, 1)
+
+old = '''              if (tLogA.type == ggml::kF32) std::memcpy(&a, raw.data() + h * 4u, 4);
+              else {
+                uint16_t b = 0;
+                std::memcpy(&b, raw.data() + h * 2u, 2);
+                a = bf16ToFloat(b);
+              }
+'''
+new = ''              if (tLogA.type == ggml::kF32) {
+                std::memcpy(&a, raw.data() + h * 4u, 4);
+              } else {
+                uint16_t value = 0;
+                std::memcpy(&value, raw.data() + h * 2u, 2);
+                a = (tLogA.type == ggml::kF16) ? fp16ToFloat(value) : bf16ToFloat(value);
+              }
+'''
+if source.count(old) != 1:
+    raise SystemExit(f"ERROR: ssm_a FP16 conversion pattern expected once, found {source.count(old)}")
+source = source.replace(old, new, 1)
+
+old = '''      if (t.type == ggml::kF32) {
+        std::memcpy(vals.data(), raw.data(), n * sizeof(float));
+      } else {
+        const auto *bf = reinterpret_cast<const uint16_t *>(raw.data());
+        for (size_t i = 0; i < n; ++i) vals[i] = bf16ToFloat(bf[i]);
+      }
+'''
+new = ''      if (t.type == ggml::kF32) {
+        std::memcpy(vals.data(), raw.data(), n * sizeof(float));
+      } else if (t.type == ggml::kF16) {
+        const auto *fp16 = reinterpret_cast<const uint16_t *>(raw.data());
+        for (size_t i = 0; i < n; ++i) vals[i] = fp16ToFloat(fp16[i]);
+      } else {
+        const auto *bf = reinterpret_cast<const uint16_t *>(raw.data());
+        for (size_t i = 0; i < n; ++i) vals[i] = bf16ToFloat(bf[i]);
+      }
+'''
+if source.count(old) != 1:
+    raise SystemExit(f"ERROR: hcLogits FP16 conversion pattern expected once, found {source.count(old)}")
+source = source.replace(old, new, 1)
+
+if source == original:
+    raise SystemExit("ERROR: No source changes were made; the expected patch may already be applied.")
+
+path.write_text(source, encoding="utf-8")
+print("Patched NemoChonk GGUF loader for F16 control tensors and matrix inputs.")
+print("Existing GGUF files were not changed.")
+PY
+
+echo
+echo "===== Patch summary ====="
+git diff --stat -- runtime/model/NemoChonk.mm
+
+echo
+echo "===== Rebuilding Splash ====="
+make -j4 all
+
+if [ ! -x "$SPLASH_DIR/build/splash" ]; then
+  echo "ERROR: Splash engine binary is missing after compilation."
+  exit 1
+fi
+
+echo
+echo "===== Verifying rebuilt engine ====="
+"$SPLASH_DIR/build/splash" device-check
+
+echo
+echo "SUCCESS: F16 compatibility patch compiled."
+echo "Next: rerun the existing AtomicChat Nano launch script on port 9606."
+echo "The model, BF16 vision projector, and BF16 MTP files were not modified."
