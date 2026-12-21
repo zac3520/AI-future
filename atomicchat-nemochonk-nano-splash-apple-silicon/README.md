@@ -2,7 +2,7 @@
 
 **A reproducible community compatibility report for AtomicChat's NemoChonk Nano GGUF variant on Splash PR #1312.**
 
-[中文说明](#中文说明) · [English summary](#english-summary) · [Scripts](./scripts/) · [Benchmark](./RESULTS.md) · [oMLX 0.8.7 integration](#omlx-087-集成) · [License](./LICENSE.md)
+[中文说明](#中文说明) · [English summary](#english-summary) · [Scripts](./scripts/) · [Benchmark](./RESULTS.md) · [oMLX 0.8.7 integration](#可选omlx-087-集成) · [License](./LICENSE.md)
 
 > Experimental community report. This is not an official AtomicChat or Splash release, and the compatibility patches here have not been merged upstream.
 
