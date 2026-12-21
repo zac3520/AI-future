@@ -6,7 +6,7 @@ Copyright (c) 2026 zac3520. All rights reserved, subject to the limited grant be
 
 ## 1. Definitions
 
-**Original Materials** means the scripts, documentation, test notes, and other materials in this project that are authored and owned by zac3520. It does not include upstream Splash source code, third-party libraries, model weights, tokenizer files, vision projectors, MTP predictor files, or other materials owned by someone else.
+**Original Materials** means the original portions of the scripts, documentation, test notes, and other materials in this project that are authored and owned by zac3520. It does not include upstream Splash source code or fragments reproduced or adapted from it, third-party libraries, model weights, tokenizer files, vision projectors, MTP predictor files, or other materials owned by someone else.
 
 **Excluded Entity** means Anthropic PBC, any entity controlling, controlled by, or under common control with Anthropic PBC, and any contractor, agent, or intermediary acting on behalf of an Excluded Entity in relation to the Original Materials.
 
@@ -24,7 +24,7 @@ No downstream recipient may grant an Excluded Entity rights in the Original Mate
 
 ## 4. Third-party materials
 
-This License applies only to the Original Materials. Upstream Splash source code and all third-party components remain governed exclusively by their respective copyright notices and license terms. Nothing in this License purports to amend, replace, or restrict a third party's license.
+This License applies only to the Original Materials. The F16 compatibility patch script contains limited source-context and replacement fragments adapted from Splash's `runtime/model/NemoChonk.mm`; those fragments remain governed by the Apache License, Version 2.0, a copy of which is included in `THIRD-PARTY-LICENSES/Apache-2.0-Splash.txt`. See `THIRD-PARTY-NOTICES.md`. Upstream Splash source code and all other third-party components remain governed exclusively by their respective copyright notices and license terms. Nothing in this License purports to amend, replace, or restrict a third party's license.
 
 ## 5. Disclaimer
 
