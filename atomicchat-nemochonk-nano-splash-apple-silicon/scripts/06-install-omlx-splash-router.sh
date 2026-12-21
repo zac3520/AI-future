@@ -47,7 +47,7 @@ if [ -z "$NANO_MODEL_ID" ]; then
     fail "Could not identify one unambiguous Atomic Nano snapshot."
   }
   HUB_SUFFIX="$(basename "${CANDIDATES[0]}")"
-  HUB_SUFFIX="\$(printf '%s' "$HUB_SUFFIX" | sed 's/^models--omlx--//')"
+  HUB_SUFFIX="$(printf '%s' "$HUB_SUFFIX" | sed 's/^models--omlx--//')"
   NANO_MODEL_ID="omlx/$HUB_SUFFIX"
 fi
 
