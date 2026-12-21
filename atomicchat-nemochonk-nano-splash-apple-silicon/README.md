@@ -111,4 +111,4 @@ The recorded single image request reached **97.92 decoded tokens/s** and **77.05
 
 ## Attribution and licensing
 
-Splash and its upstream source files remain governed by their own licenses. The scripts and documentation authored for this project are subject to the custom source-available terms in [LICENSE.md](./LICENSE.md), including the Anthropic exclusion in [NOTICE-ANTHROPIC.md](./NOTICE-ANTHROPIC.md). This project is **not** an OSI-approved Open Source project.
+Splash and its upstream source files remain governed by their own licenses. The scripts and documentation authored for this project are subject to the custom source-available terms in [LICENSE.md](./LICENSE.md), including the Anthropic exclusion in [NOTICE-ANTHROPIC.md](./NOTICE-ANTHROPIC.md). Splash-derived fragments in the F16 patch remain under Apache 2.0; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md). This project is **not** an OSI-approved Open Source project.
