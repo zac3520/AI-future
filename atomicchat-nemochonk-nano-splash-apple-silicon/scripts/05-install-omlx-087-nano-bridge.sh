@@ -92,6 +92,9 @@ if [ "$MODEL_ID" = "$NANO_MODEL_ID" ]; then
   MTP_PATH="$SNAPSHOT/$MTP_NAME"
   MMPROJ_PATH="$SNAPSHOT/$MMPROJ_NAME"
   [ -d "$TARGET_DIR" ] || { echo "ERROR: Nano split directory missing: $TARGET_DIR" >&2; exit 2; }
+  PART1_COUNT="$(find -L "$TARGET_DIR" -maxdepth 1 -type f -name "*-00001-of-00002.gguf" | wc -l | tr -d " ")"
+  PART2_COUNT="$(find -L "$TARGET_DIR" -maxdepth 1 -type f -name "*-00002-of-00002.gguf" | wc -l | tr -d " ")"
+  [ "$PART1_COUNT" = "1" ] && [ "$PART2_COUNT" = "1" ] || { echo "ERROR: Nano snapshot is missing one of its two GGUF shards: $TARGET_DIR" >&2; exit 2; }
   [ -f "$MTP_PATH" ] || { echo "ERROR: Nano MTP missing: $MTP_PATH" >&2; exit 2; }
   [ -f "$MMPROJ_PATH" ] || { echo "ERROR: Nano mmproj missing: $MMPROJ_PATH" >&2; exit 2; }
   for ARG in "${ARGS[@]}"; do
