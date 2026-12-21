@@ -1,3 +1,5 @@
+<!-- Copyright (c) 2026 zac3520. See LICENSE.md and NOTICE-ANTHROPIC.md. -->
+
 # Codex App Compatibility Notes — AtomicChat NemoChonk Nano
 
 **Status date: 2026-12-21**
