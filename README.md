@@ -6,7 +6,7 @@ Research notes and reproducible experiments around local AI systems, model archi
 
 [**AtomicChat NemoChonk Nano GGUF on Splash / Apple Silicon**](./atomicchat-nemochonk-nano-splash-apple-silicon/)
 
-A community compatibility record documenting two GGUF tensor-type issues (F16 and Q8_0), narrowly scoped loader patches, BF16 vision and MTP sidecars, and a successful local image-understanding run on an Apple Silicon Mac.
+A community compatibility record documenting two GGUF tensor-type issues (F16 and Q8_0), narrowly scoped loader patches, BF16 vision and MTP sidecars, a successful standalone image-understanding run, and an optional oMLX 0.8.7 integration bridge confirmed to launch the model.
 
 ## Other research notes
 
