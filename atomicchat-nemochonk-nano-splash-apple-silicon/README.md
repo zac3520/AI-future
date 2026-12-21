@@ -125,7 +125,7 @@ bash scripts/06-install-omlx-splash-router.sh
 若 Hub 中只有一个匹配的 Atomic Nano model ID，安装器会自动识别。若存在多个候选目录，可显式设置完整 ID：
 
 ```bash
-NANO_MODEL_ID='omlx/NemoChonk-Nano-95B-A7B-Preview-Uncensored-MXFP4_MOE-<hash>' \\
+NANO_MODEL_ID='omlx/NemoChonk-Nano-95B-A7B-Preview-Uncensored-MXFP4_MOE-<hash>' \
 bash scripts/06-install-omlx-splash-router.sh
 ```
 
