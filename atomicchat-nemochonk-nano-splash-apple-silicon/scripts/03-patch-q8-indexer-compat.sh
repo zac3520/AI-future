@@ -74,4 +74,4 @@ echo "===== Verifying rebuilt engine ====="
 echo
 echo "SUCCESS: Q8_0 indexer projection compatibility patch compiled."
 echo "Next: rerun the existing AtomicChat Nano launch script on port 9606."
-echo "No model, vision projector, or MTP files were not modified."
+echo "No model, vision projector, or MTP files were modified."
