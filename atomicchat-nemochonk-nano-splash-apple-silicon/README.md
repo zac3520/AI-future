@@ -135,6 +135,8 @@ Router 的 `--version` 和 Atomic Bridge 的 `--version` 返回 `1.8.2+router` /
 
 这项安装器只创建或更新两个包装脚本和 oMLX 的 `splash_path` 设置；不复制、不改写模型权重、tokenizer、MTP 或 mmproj。它面向上述固定模型与版本组合，不代表所有 GGUF 或所有 oMLX 版本均适用。安装后必须完整重启 oMLX，不能只对先前加载失败的模型重复点击 Load，因为 engine pool 可能暂存之前的失败状态。
 
+本次实测确认的是手工安装后的相同分流结构和 Atomic Nano 启动结果；新增的 06 号脚本是将该流程整理成可复用安装器，**尚未在另一台干净的 macOS 机器上独立验证**。首次运行前请核对路径和 model ID，并保留安装器自动生成的备份。
+
 ### Codex App 兼容性记录
 
 当前测试环境中，Codex 可以连接 Qwen3.8 AD-4.85 和 oMLX 原生 Nano Q4，但仍无法正常连接或使用已成功启动的 Atomic Nano MXFP4。**模型在 oMLX/Splash 中成功启动，不等于 Codex 客户端协议兼容已经通过。**
@@ -167,8 +169,20 @@ The standalone scripts apply targeted source edits to a pinned Splash revision, 
 
 The recorded single image request reached **97.92 decoded tokens/s** and **77.05 end-to-end output tokens/s**. This is one reported test, not a general performance guarantee. The configured 512K maximum context was not stress-tested, and the run used zero reasoning tokens. Full details and caveats are in [RESULTS.md](./RESULTS.md).
 
-### Codex App compatibility status
+The dual-route behavior was first verified with manually installed wrapper scripts on the recorded Mac. The new `06` installer packages that procedure for reuse, but it has **not yet been independently tested on a clean second Mac**; review the detected paths and retain the generated backups on first use.
 
+On the recorded setup, Codex works with Qwen3.8 AD-4.85 and the native oMLX Nano Q4 model, but does not successfully connect to or use AtomicChat Nano MXFP4 even after the model starts through the oMLX/Splash router. The root cause is not confirmed; earlier `Invalid Mistral conversation` and rejected Chat Completions requests are diagnostic clues, not a proven explanation. See [CODEX-COMPATIBILITY.md](./CODEX-COMPATIBILITY.md) for the tested matrix and a cautious isolation procedure.
+
+## Upstream references
+
+- [Splash repository](https://github.com/incoai/splash)
+- [Splash PR #1312](https://github.com/incoai/splash/pull/1312)
+- [AtomicChat NemoChonk Nano GGUF model page](https://huggingface.co/AtomicChat/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF)
+- [Project compatibility scripts](./scripts/)
+
+## Attribution and licensing
+
+Splash and its upstream source files remain governed by their own licenses. The scripts and documentation authored for this project are subject to the custom source-available terms in [LICENSE.md](./LICENSE.md), including the Anthropic exclusion in [NOTICE-ANTHROPIC.md](./NOTICE-ANTHROPIC.md). Splash-derived fragments in the F16 patch remain under Apache 2.0; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md). This project is **not** an OSI-approved Open Source project.
 On the recorded setup, Codex works with Qwen3.8 AD-4.85 and the native oMLX Nano Q4 model, but does not successfully connect to or use AtomicChat Nano MXFP4 even after the model starts through the oMLX/Splash router. The root cause is not confirmed; earlier `Invalid Mistral conversation` and rejected Chat Completions requests are diagnostic clues, not a proven explanation. See [CODEX-COMPATIBILITY.md](./CODEX-COMPATIBILITY.md) for the tested matrix and a cautious isolation procedure.
 
 ## Upstream references
